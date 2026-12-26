@@ -1,8 +1,8 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
-import { formatPrix } from "./outils.ts";
+import { formatPrix, trierProduits, estTri } from "./outils.ts";
 import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier,quantiteDans,changerQuantite } from "./panier.ts";
-import type { LignePanier, Produit } from "./types.ts";
+import type { LignePanier, Produit, Tri } from "./types.ts";
 
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -21,6 +21,8 @@ const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 const messageVide = trouver<HTMLParagraphElement>("#panier-vide");
 const boutonVider = trouver<HTMLButtonElement>("#vider");
+const choixTri = trouver<HTMLSelectElement>("#tri");
+let tri: Tri = "aucun";
 
 let panier: LignePanier[] = [];
 
@@ -86,7 +88,7 @@ function produitsAffiches(): Produit[] {
 }
 
 function afficherCatalogue(): void {
-  const produits = produitsAffiches();
+    const produits = trierProduits(produitsAffiches(), tri);
 
   if (produits.length === 0) {
     const message = document.createElement("p");
@@ -158,3 +160,10 @@ champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
 afficherCatalogue();
 afficherPanier();
+
+choixTri.addEventListener("change", () => {
+  if (estTri(choixTri.value)) {
+    tri = choixTri.value;
+    afficherCatalogue();
+  }
+});
