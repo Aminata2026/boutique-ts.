@@ -1,8 +1,9 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier } from "./panier.ts";
+import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier,quantiteDans } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
+
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -38,24 +39,38 @@ function creerCarte(produit: Produit): HTMLElement {
   bouton.type = "button";
   bouton.textContent = "Ajouter au panier";
 
-  if (produit.stock === 0) {
-    bouton.textContent = "Épuisé";
-    bouton.disabled = true;
-  }
+  
 
   bouton.addEventListener("click", () => {
     panier = ajouterAuPanier(panier, produit);
     afficherPanier();
   });
 
-  carte.append(titre, prix, bouton);
+  
 
   if (produit.stock > 0 && produit.stock < 5) {
     const alerte = document.createElement("p");
     alerte.textContent = `Plus que ${produit.stock} en stock`;
-    carte.append(alerte);
+    
+  }
+    const reste = produit.stock - quantiteDans(panier, produit.id);
+  const infoStock = document.createElement("p");
+
+  if (produit.stock === 0) {
+    infoStock.textContent = "Rupture de stock";
+    bouton.textContent = "Épuisé";
+    bouton.disabled = true;
+  } else if (reste === 0) {
+    infoStock.textContent = "Tout le stock est dans votre panier";
+    bouton.textContent = "Stock atteint";
+    bouton.disabled = true;
+  } else if (reste <= 3) {
+    infoStock.textContent = `Plus que ${reste} disponible(s)`;
+  } else {
+    infoStock.textContent = `En stock : ${reste}`;
   }
 
+  carte.append(titre, prix, infoStock, bouton);
   return carte;
 }
 
@@ -107,7 +122,10 @@ function afficherPanier(): void {
   compteur.textContent = String(nombreArticles(panier));
   messageVide.hidden = panier.length > 0;
   boutonVider.disabled = panier.length === 0;
+  afficherCatalogue();
 }
+
+  
 
 boutonVider.addEventListener("click", () => {
   if (confirm("Voulez-vous vraiment vider le panier ?")) {
